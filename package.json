@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/nodejs-versions",
-  "version": "12.5.0",
+  "version": "12.6.0",
   "description": "Get NodeJS versions",
   "license": "MIT",
   "maintainers": [
@@ -30,7 +30,7 @@
     "tsx": "4.23.15"
   },
   "devDependencies": {
-    "@k03mad/oxlint-config": "0.15.0",
+    "@k03mad/oxlint-config": "0.16.1",
     "@tsconfig/strictest": "2.0.9",
     "@types/node": "26.6.11",
     "husky": "9.1.7",
