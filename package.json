@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/nodejs-versions",
-  "version": "12.6.0",
+  "version": "12.6.1",
   "description": "Get NodeJS versions",
   "license": "MIT",
   "maintainers": [
@@ -27,15 +27,15 @@
   "dependencies": {
     "chalk": "6.0.1",
     "table": "6.10.2",
-    "tsx": "4.23.15"
+    "tsx": "4.23.16"
   },
   "devDependencies": {
-    "@k03mad/oxlint-config": "0.16.1",
+    "@k03mad/oxlint-config": "0.17.0",
     "@tsconfig/strictest": "2.0.9",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "husky": "9.1.7",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "typescript": "7.0.2"
   },
   "engines": {
