@@ -1,3 +1,5 @@
+import {parseArgs} from 'node:util';
+
 import chalk from 'chalk';
 import {table} from 'table';
 
@@ -26,19 +28,9 @@ interface NodeJsVersion {
   extra: NodeJsVersionExtra;
 }
 
-interface NodeJsVersionRaw {
-  version: string;
-  date: string;
-  files: string[];
-  npm?: string;
-  v8: string;
-  uv?: string;
-  zlib?: string;
-  openssl?: string;
-  modules?: string;
+type NodeJsVersionRaw = Omit<NodeJsVersion, 'lts' | 'extra'> & {
   lts?: string | false;
-  security: boolean;
-}
+};
 
 const getNodeJsAllVersions = async (): Promise<NodeJsVersion[]> => {
   const response = await fetch(NODE_VERSIONS_INDEX);
@@ -71,21 +63,17 @@ const getNodeJsMajorVersions = async (): Promise<NodeJsVersion[]> => {
   });
 };
 
-const checkArgsIncludes = (flags: string[]): boolean =>
-  process.argv
-    .slice(2)
-    .some(arg =>
-      flags.some(flag =>
-        flag.length > 1 ? arg === `--${flag}` : new RegExp(`^-[a-z]*${flag}`).test(arg),
-      ),
-    );
+const {values: args} = parseArgs({
+  options: {
+    help: {type: 'boolean', short: 'h'},
+    all: {type: 'boolean', short: 'a'},
+    json: {type: 'boolean', short: 'j'},
+    date: {type: 'boolean', short: 'd'},
+  },
+  strict: false,
+});
 
-const isArgHelp = checkArgsIncludes(['help', 'h']);
-const isArgAll = checkArgsIncludes(['all', 'a']);
-const isArgJson = checkArgsIncludes(['json', 'j']);
-const isArgSort = checkArgsIncludes(['date', 'd']);
-
-if (isArgHelp) {
+if (args.help) {
   const cmd = `${dim('$')} ${green('nodever')}`;
 
   console.log(
@@ -114,14 +102,13 @@ if (isArgHelp) {
   process.exit(0);
 }
 
-const versions = isArgAll ? await getNodeJsAllVersions() : await getNodeJsMajorVersions();
-const dateToNum = (date: string): number => Number(date.replaceAll('-', ''));
+const versions = args.all ? await getNodeJsAllVersions() : await getNodeJsMajorVersions();
 
 const sortByDate = (a: NodeJsVersion, b: NodeJsVersion): number =>
-  dateToNum(a.date) - dateToNum(b.date);
+  Date.parse(a.date) - Date.parse(b.date);
 
-if (isArgJson) {
-  console.log(JSON.stringify(isArgSort ? versions.toSorted(sortByDate) : versions));
+if (args.json) {
+  console.log(JSON.stringify(args.date ? versions.toSorted(sortByDate) : versions));
 } else {
   const currentYear = String(new Date().getFullYear());
 
@@ -133,7 +120,7 @@ if (isArgJson) {
     header,
     ...versions
       .toReversed()
-      .toSorted((a, b) => (isArgSort ? sortByDate(a, b) : 0))
+      .toSorted((a, b) => (args.date ? sortByDate(a, b) : 0))
       .map(elem => [
         green(elem.extra?.versionRaw ?? ''),
         elem.date?.startsWith(currentYear) ? elem.date : dim(elem.date ?? ''),
